@@ -40,14 +40,22 @@ export default async function ProfilePage() {
         <div className="mt-8 rounded-3xl border border-border/70 bg-card p-6 shadow-xs sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
-              <span className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-lg font-bold text-white">
-                {(user.name || "E")
-                  .split(/\s+/)
-                  .filter(Boolean)
-                  .slice(0, 2)
-                  .map((part) => part[0]?.toUpperCase())
-                  .join("")}
-              </span>
+              {(user as { image?: string | null }).image ? (
+                <img
+                  src={(user as { image?: string | null }).image as string}
+                  alt={user.name || "Profile"}
+                  className="size-14 rounded-2xl border border-border/70 object-cover"
+                />
+              ) : (
+                <span className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-lg font-bold text-white">
+                  {(user.name || "E")
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((part) => part[0]?.toUpperCase())
+                    .join("")}
+                </span>
+              )}
               <div>
                 <h2 className="font-heading text-xl font-bold">{user.name}</h2>
                 <p className="text-sm text-muted-foreground">{user.email}</p>

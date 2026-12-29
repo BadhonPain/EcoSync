@@ -14,6 +14,7 @@ export async function SiteHeader() {
         email: session.user.email,
         role,
         dashboardHref: getDashboardPath(role),
+        image: (session.user as { image?: string | null }).image ?? null,
       };
     }
   } catch {

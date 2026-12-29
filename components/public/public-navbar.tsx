@@ -23,6 +23,7 @@ export type PublicUser = {
   email: string;
   role: string;
   dashboardHref: string;
+  image?: string | null;
 };
 
 const navLinks = [
@@ -149,9 +150,13 @@ export function PublicNavbar({ user }: { user: PublicUser | null }) {
                 aria-haspopup="menu"
                 className="flex items-center gap-2 rounded-full border border-border/80 bg-card py-1 pr-2.5 pl-1 text-sm font-medium shadow-xs transition-colors hover:bg-secondary"
               >
-                <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-xs font-bold text-white">
-                  {initials(user.name)}
-                </span>
+                {user.image ? (
+                  <img src={user.image} alt="" className="size-8 rounded-full object-cover" />
+                ) : (
+                  <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-xs font-bold text-white">
+                    {initials(user.name)}
+                  </span>
+                )}
                 <span className="max-w-28 truncate">{user.name.split(" ")[0]}</span>
                 <ChevronDown
                   className={cn(
@@ -270,9 +275,13 @@ export function PublicNavbar({ user }: { user: PublicUser | null }) {
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center gap-2.5 rounded-xl bg-secondary/70 px-3 py-2.5">
-                  <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-xs font-bold text-white">
-                    {initials(user.name)}
-                  </span>
+                  {user.image ? (
+                    <img src={user.image} alt="" className="size-9 rounded-full object-cover" />
+                  ) : (
+                    <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-xs font-bold text-white">
+                      {initials(user.name)}
+                    </span>
+                  )}
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{user.name}</p>
                     <p className="truncate text-xs text-muted-foreground">

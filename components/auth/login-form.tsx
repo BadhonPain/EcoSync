@@ -163,6 +163,11 @@ export function LoginForm({ googleEnabled, reason }: LoginFormProps) {
               error={errors.password?.message}
               {...register("password")}
             />
+            <div className="flex justify-end">
+              <Link href="/forgot-password" className="text-xs font-medium text-primary underline-offset-4 hover:underline">
+                Forgot password?
+              </Link>
+            </div>
 
             <Button
               type="submit"

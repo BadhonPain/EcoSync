@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, LayoutDashboard, Truck } from "lucide-react";
+import { Bell, ClipboardList, LayoutDashboard, Truck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { label: "Overview", href: "/operator/dashboard", icon: LayoutDashboard },
   { label: "Assigned Requests", href: "/operator/requests", icon: ClipboardList },
+  { label: "Notifications", href: "/notifications", icon: Bell },
 ];
 
 export function OperatorShell({

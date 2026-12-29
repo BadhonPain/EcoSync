@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, LayoutDashboard, Recycle } from "lucide-react";
+import { Bell, ClipboardList, LayoutDashboard, Recycle } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -12,6 +12,7 @@ const navItems = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
   { label: "Request Pickup", href: "/dashboard/request-pickup", icon: Recycle },
   { label: "My Requests", href: "/dashboard/requests", icon: ClipboardList },
+  { label: "Notifications", href: "/notifications", icon: Bell },
 ];
 
 function isActive(pathname: string, href: string) {

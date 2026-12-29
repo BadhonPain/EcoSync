@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Bell,
   ClipboardList,
   LayoutDashboard,
   MapPinned,
@@ -20,6 +21,7 @@ const navItems = [
   { label: "Operators", href: "/admin/operators", icon: UsersRound },
   { label: "Categories", href: "/admin/categories", icon: Tags },
   { label: "Service Areas", href: "/admin/areas", icon: MapPinned },
+  { label: "Notifications", href: "/notifications", icon: Bell },
 ];
 
 export function AdminShell({

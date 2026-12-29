@@ -284,7 +284,8 @@ export default async function HomePage() {
   const role =
     sessionUser && isUserRole(sessionUser.role) ? sessionUser.role : null;
   const dashboardHref = sessionUser ? getDashboardPath(role) : null;
-  const pickupHref = dashboardHref ?? "/login";
+  const pickupHref =
+    role === "customer" ? "/dashboard/request-pickup" : dashboardHref ?? "/login";
   const primaryCtaLabel = sessionUser ? "Request Waste Pickup" : "Request Waste Pickup";
 
   return (

@@ -104,7 +104,12 @@ export default async function WasteCategoriesPage() {
   const sessionUser = session?.user ?? null;
   const role =
     sessionUser && isUserRole(sessionUser.role) ? sessionUser.role : null;
-  const pickupHref = sessionUser ? getDashboardPath(role) : "/register";
+  const pickupHref =
+    role === "customer"
+      ? "/dashboard/request-pickup"
+      : sessionUser
+        ? getDashboardPath(role)
+        : "/register";
 
   return (
     <>

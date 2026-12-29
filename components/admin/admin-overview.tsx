@@ -2,6 +2,8 @@
 
 import {
   ArrowRight,
+  ChevronRight,
+  ClipboardList,
   Loader2,
   MapPinned,
   Plus,
@@ -10,69 +12,94 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { apiFetch, ApiError } from "@/lib/api";
-import type { Category } from "@/lib/categories";
-import type { ServiceArea } from "@/lib/areas";
+import {
+  PaymentStatusBadge,
+  RequestStatusBadge,
+} from "@/components/requests/status-badge";
 import { buttonVariants } from "@/components/ui/button";
+import { apiFetch, getApiErrorMessage } from "@/lib/api";
+import type { ServiceArea } from "@/lib/areas";
+import type { Category } from "@/lib/categories";
+import {
+  formatCurrency,
+  formatDateTime,
+  type CollectionRequest,
+} from "@/lib/requests";
 import { cn } from "@/lib/utils";
 
-export function AdminOverview({ userName }: { userName: string }) {
-  const [categories, setCategories] = useState<Category[] | null>(null);
-  const [areas, setAreas] = useState<ServiceArea[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+type OverviewData = {
+  categories: Category[];
+  areas: ServiceArea[];
+  requests: CollectionRequest[];
+};
 
-  const fetchData = useCallback(async () => {
-    const [categoryData, areaData] = await Promise.all([
-      apiFetch<Category[]>("/api/admin/categories"),
-      apiFetch<ServiceArea[]>("/api/admin/areas"),
-    ]);
-    return { categoryData, areaData };
-  }, []);
+async function fetchOverview(): Promise<OverviewData> {
+  const [categories, areas, requests] = await Promise.all([
+    apiFetch<Category[]>("/api/admin/categories"),
+    apiFetch<ServiceArea[]>("/api/admin/areas"),
+    apiFetch<CollectionRequest[]>("/api/admin/requests"),
+  ]);
+  return { categories, areas, requests };
+}
+
+export function AdminOverview({ userName }: { userName: string }) {
+  const [data, setData] = useState<OverviewData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
-      const { categoryData, areaData } = await fetchData();
-      setCategories(categoryData);
-      setAreas(areaData);
+      const next = await fetchOverview();
+      setData(next);
       setError(null);
     } catch (err) {
-      setCategories(null);
-      setAreas(null);
       setError(
-        err instanceof ApiError
-          ? err.message
-          : "We could not load your dashboard data."
+        getApiErrorMessage(err, "We could not load your dashboard data.")
       );
+    } finally {
+      setLoading(false);
     }
-  }, [fetchData]);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
-    fetchData()
-      .then(({ categoryData, areaData }) => {
+    fetchOverview()
+      .then((next) => {
         if (cancelled) return;
-        setCategories(categoryData);
-        setAreas(areaData);
+        setData(next);
         setError(null);
+        setLoading(false);
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setCategories(null);
-        setAreas(null);
         setError(
-          err instanceof ApiError
-            ? err.message
-            : "We could not load your dashboard data."
+          getApiErrorMessage(err, "We could not load your dashboard data.")
         );
+        setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [fetchData]);
+  }, []);
+
+  const categories = data?.categories ?? null;
+  const areas = data?.areas ?? null;
+  const requests = data?.requests ?? null;
 
   const activeCategories = categories?.filter((item) => item.active).length ?? 0;
   const activeAreas = areas?.filter((item) => item.active).length ?? 0;
-  const loading = !categories && !areas && !error;
+  const pendingRequests =
+    requests?.filter((item) => item.status === "REQUESTED").length ?? 0;
+
+  const recentRequests = requests
+    ? [...requests]
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+        .slice(0, 5)
+    : [];
 
   return (
     <div className="space-y-8">
@@ -85,14 +112,15 @@ export function AdminOverview({ userName }: { userName: string }) {
             Welcome back, {userName.trim().split(/\s+/)[0] || userName}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Manage the waste categories and service areas customers can choose
-            from. Changes take effect immediately across the public website and
-            new pickup requests.
+            Review incoming pickup requests and manage the waste categories and
+            service areas customers can choose from. Changes take effect
+            immediately across the public website and new pickup requests.
           </p>
         </div>
         <button
           type="button"
           onClick={() => void load()}
+          disabled={loading}
           className={cn(
             buttonVariants({ variant: "outline", size: "lg" }),
             "h-10 shrink-0 px-4 text-sm"
@@ -121,6 +149,12 @@ export function AdminOverview({ userName }: { userName: string }) {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
+          label="Collection requests"
+          value={requests ? String(requests.length) : loading ? null : "—"}
+          hint={`${pendingRequests} awaiting review`}
+          icon={ClipboardList}
+        />
+        <StatCard
           label="Total categories"
           value={categories ? String(categories.length) : loading ? null : "—"}
           hint={`${activeCategories} active`}
@@ -133,35 +167,103 @@ export function AdminOverview({ userName }: { userName: string }) {
           icon={Tags}
         />
         <StatCard
-          label="Total service areas"
+          label="Service areas"
           value={areas ? String(areas.length) : loading ? null : "—"}
           hint={`${activeAreas} active`}
           icon={MapPinned}
         />
-        <StatCard
-          label="Active service areas"
-          value={areas ? String(activeAreas) : loading ? null : "—"}
-          hint="Available for pickup"
-          icon={MapPinned}
-        />
       </div>
+
+      <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/15 to-lime-300/25 text-primary">
+              <ClipboardList className="size-5.5" />
+            </span>
+            <h2 className="font-heading mt-4 text-xl font-bold tracking-tight">
+              Recent collection requests
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              New customer pickup requests land here and on the Requests page
+              for review.
+            </p>
+          </div>
+          <Link
+            href="/admin/requests"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "lg" }),
+              "h-10 shrink-0 px-4 text-sm"
+            )}
+          >
+            View all requests
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+
+        {!requests ? (
+          <div className="mt-6 flex items-center justify-center rounded-2xl border border-border/70 bg-background/50 py-10">
+            {loading ? (
+              <Loader2 className="size-5 animate-spin text-muted-foreground" />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Request data is unavailable right now.
+              </p>
+            )}
+          </div>
+        ) : recentRequests.length === 0 ? (
+          <div className="mt-6 rounded-2xl border border-dashed border-border bg-background/50 px-5 py-8 text-center">
+            <p className="text-sm font-medium">No pickup requests yet</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              As soon as a customer submits a pickup request it will appear here.
+            </p>
+          </div>
+        ) : (
+          <ul className="mt-5 divide-y divide-border/70">
+            {recentRequests.map((request) => (
+              <li key={request.id}>
+                <Link
+                  href={`/admin/requests/${request.id}`}
+                  className="-mx-2 flex flex-col gap-3 rounded-2xl px-2 py-4 transition-colors hover:bg-secondary/40 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-heading text-sm font-bold tracking-wide">
+                        {request.requestNumber}
+                      </span>
+                      <RequestStatusBadge status={request.status} />
+                      <PaymentStatusBadge status={request.paymentStatus} />
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {request.customer.name} ·{" "}
+                      {formatDateTime(request.createdAt)} ·{" "}
+                      {request.pickup.areaName}, {request.pickup.city}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <span className="text-sm font-bold text-primary">
+                      {formatCurrency(request.estimatedTotal)}
+                    </span>
+                    <ChevronRight className="size-4 text-muted-foreground" />
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <span className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/15 to-lime-300/25 text-primary">
-                <Tags className="size-5.5" />
-              </span>
-              <h2 className="font-heading mt-4 text-xl font-bold tracking-tight">
-                Waste categories
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                Create categories, set price per kg, update images and control
-                which categories are active.
-              </p>
-            </div>
-          </div>
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/15 to-lime-300/25 text-primary">
+            <Tags className="size-5.5" />
+          </span>
+          <h2 className="font-heading mt-4 text-xl font-bold tracking-tight">
+            Waste categories
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            Create categories, set price per kg, update images and control
+            which categories are active.
+          </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/admin/categories"
@@ -217,8 +319,8 @@ export function AdminOverview({ userName }: { userName: string }) {
       </div>
 
       <p className="rounded-2xl border border-border/70 bg-secondary/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-        Operator management, collection requests, payments and analytics will be
-        added to this workspace in the next milestones.
+        Operator management, pickup assignment, scheduling, payments and
+        analytics will be added to this workspace in the next milestones.
       </p>
     </div>
   );
@@ -251,7 +353,7 @@ function StatCard({
             {value}
           </p>
         )}
-        <span className="text-[11px] text-muted-foreground">{hint}</span>
+        <span className="text-right text-[11px] text-muted-foreground">{hint}</span>
       </div>
     </div>
   );

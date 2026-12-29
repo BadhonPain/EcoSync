@@ -101,3 +101,16 @@ export async function apiFetch<T>(
 
   return (payload?.data ?? payload) as T;
 }
+
+export function getApiErrorMessage(error: unknown, fallback: string) {
+  if (error instanceof ApiError) {
+    if (error.details && typeof error.details === "object") {
+      const values = Object.values(error.details as Record<string, unknown>)
+        .filter((value): value is string => typeof value === "string")
+        .join(" ");
+      if (values) return values;
+    }
+    return error.message;
+  }
+  return fallback;
+}

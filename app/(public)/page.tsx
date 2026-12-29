@@ -22,6 +22,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { HeroImageBanner } from "@/components/public/hero-image-banner";
 import { getDashboardPath, isUserRole } from "@/lib/auth-utils";
 import {
   formatPricePerKg,
@@ -291,10 +292,12 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border/60">
-        <div className="bg-grid-forest pointer-events-none absolute inset-0 opacity-70 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
-        <div className="pointer-events-none absolute -top-32 -left-24 size-[28rem] rounded-full bg-emerald-400/15 blur-3xl" />
-        <div className="pointer-events-none absolute top-10 right-0 size-[26rem] rounded-full bg-lime-300/20 blur-3xl" />
+      <section className="relative border-b border-border/60">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="bg-grid-forest absolute inset-0 opacity-70 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+          <div className="absolute -top-32 -left-24 size-[28rem] rounded-full bg-emerald-400/15 blur-3xl" />
+          <div className="absolute top-10 right-0 size-[26rem] rounded-full bg-lime-300/20 blur-3xl" />
+        </div>
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-24">
           <div className="animate-fade-up">
@@ -374,110 +377,36 @@ export default async function HomePage() {
             </dl>
           </div>
 
-          <div className="relative mx-auto w-full max-w-md animate-fade-up [animation-delay:120ms]">
+          <div className="relative mx-auto w-full max-w-md animate-fade-up [animation-delay:120ms] lg:max-w-none">
             <div className="absolute -inset-5 rounded-[2.5rem] bg-gradient-to-br from-emerald-500/25 via-lime-300/25 to-teal-500/20 blur-2xl" />
 
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-emerald-950 via-green-900 to-teal-950 p-6 text-white shadow-2xl">
-              <div className="bg-grid-soft pointer-events-none absolute inset-0 opacity-50" />
-              <div className="pointer-events-none absolute -top-16 -right-12 size-48 rounded-full bg-lime-400/20 blur-3xl" />
+            <div className="relative">
+              <HeroImageBanner />
 
-              <div className="relative flex items-center justify-between">
-                <div>
-                  <p className="text-[10px] font-semibold tracking-[0.18em] text-emerald-100/60 uppercase">
-                    Pickup overview
-                  </p>
-                  <p className="font-heading mt-1 text-lg font-bold">
-                    Next collection
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-300/30 bg-lime-300/15 px-2.5 py-1 text-[11px] font-semibold text-lime-200">
-                  <span className="size-1.5 rounded-full bg-lime-300" />
-                  Confirmed
-                </span>
-              </div>
-
-              <div className="relative mt-6 space-y-3">
-                {[
-                  {
-                    icon: PackageCheck,
-                    label: "Request submitted",
-                    detail: "Plastic · 2 bags",
-                    done: true,
-                  },
-                  {
-                    icon: BadgeCheck,
-                    label: "Operator approved",
-                    detail: "Assigned to verified operator",
-                    done: true,
-                  },
-                  {
-                    icon: Truck,
-                    label: "Pickup & weighing",
-                    detail: "Scheduled for tomorrow, 9:00 AM",
-                    done: false,
-                  },
-                  {
-                    icon: Recycle,
-                    label: "Sorted & recycled",
-                    detail: "Tracked to recycling partner",
-                    done: false,
-                  },
-                ].map((step) => (
-                  <div
-                    key={step.label}
-                    className={cn(
-                      "flex items-center gap-3.5 rounded-2xl border p-3.5 transition-colors",
-                      step.done
-                        ? "border-lime-300/20 bg-white/10"
-                        : "border-white/10 bg-white/5"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "flex size-9 shrink-0 items-center justify-center rounded-xl",
-                        step.done
-                          ? "bg-lime-300 text-emerald-950"
-                          : "bg-white/10 text-emerald-100/80"
-                      )}
-                    >
-                      <step.icon className="size-4.5" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{step.label}</p>
-                      <p className="truncate text-xs text-emerald-100/65">
-                        {step.detail}
-                      </p>
-                    </div>
-                    {step.done && (
-                      <CheckCircle2 className="size-4 shrink-0 text-lime-300" />
-                    )}
+              {/* Floating pickup status overlay (keeps product meaning) */}
+              <div className="absolute bottom-4 left-4 right-4 rounded-2xl border border-white/15 bg-emerald-950/55 p-4 text-white shadow-xl backdrop-blur-md sm:left-auto sm:right-4 sm:w-[18rem]">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-semibold tracking-[0.16em] text-emerald-100/65 uppercase">
+                      Next collection
+                    </p>
+                    <p className="mt-1 text-sm font-semibold">Pickup confirmed</p>
                   </div>
-                ))}
-              </div>
-
-              <div className="relative mt-6 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-                  <p className="text-[10px] font-semibold tracking-[0.16em] text-emerald-100/60 uppercase">
-                    Recorded weight
-                  </p>
-                  <p className="font-heading mt-1 text-2xl font-bold">12.5 kg</p>
-                  <p className="mt-0.5 text-[11px] text-emerald-100/60">
-                    Weight-based fee
-                  </p>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-300/30 bg-lime-300/15 px-2.5 py-1 text-[10px] font-semibold text-lime-200">
+                    <span className="size-1.5 rounded-full bg-lime-300" />
+                    Live
+                  </span>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-                  <p className="text-[10px] font-semibold tracking-[0.16em] text-emerald-100/60 uppercase">
-                    Payment
-                  </p>
-                  <p className="font-heading mt-1 text-2xl font-bold">Secure</p>
-                  <p className="mt-0.5 text-[11px] text-emerald-100/60">
-                    Paid after collection
-                  </p>
+                <div className="mt-3 flex items-center gap-3 text-xs text-emerald-50/80">
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-lime-300 text-emerald-950">
+                    <Truck className="size-4" />
+                  </span>
+                  <span>Scheduled tomorrow, 9:00 AM</span>
                 </div>
               </div>
             </div>
 
-            <div className="animate-float-slow absolute -top-5 -right-3 hidden rounded-2xl border border-border/70 bg-card p-3 shadow-xl sm:flex sm:items-center sm:gap-2.5">
+            <div className="animate-float-slow absolute -right-2 top-4 z-10 hidden rounded-2xl border border-border/70 bg-card/95 p-3 shadow-xl backdrop-blur sm:flex sm:items-center sm:gap-2.5 lg:-right-4">
               <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/15 text-primary">
                 <BadgeCheck className="size-5" />
               </span>
@@ -487,7 +416,7 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="animate-float-slower absolute -bottom-6 -left-4 hidden rounded-2xl border border-border/70 bg-card p-3 shadow-xl sm:flex sm:items-center sm:gap-2.5">
+            <div className="animate-float-slower absolute -left-2 bottom-24 z-10 hidden rounded-2xl border border-border/70 bg-card/95 p-3 shadow-xl backdrop-blur sm:flex sm:items-center sm:gap-2.5 lg:-left-4">
               <span className="flex size-9 items-center justify-center rounded-xl bg-lime-400/25 text-primary">
                 <Leaf className="size-5" />
               </span>

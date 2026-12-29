@@ -12,7 +12,13 @@ export const REQUEST_STATUSES = [
 
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 
-export const PAYMENT_STATUSES = ["UNPAID", "PAID", "REFUNDED"] as const;
+export const PAYMENT_STATUSES = [
+  "UNPAID",
+  "PENDING",
+  "PAID",
+  "FAILED",
+  "REFUNDED",
+] as const;
 
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
@@ -236,15 +242,25 @@ export const PAYMENT_STATUS_META: Record<
     badge: "bg-amber-500/15 text-amber-800 dark:text-amber-200",
     dot: "bg-amber-500",
   },
+  PENDING: {
+    label: "Pending",
+    badge: "bg-sky-500/15 text-sky-800 dark:text-sky-200",
+    dot: "bg-sky-500",
+  },
   PAID: {
     label: "Paid",
     badge: "bg-primary/12 text-primary",
     dot: "bg-primary",
   },
+  FAILED: {
+    label: "Failed",
+    badge: "bg-rose-500/15 text-rose-800 dark:text-rose-200",
+    dot: "bg-rose-500",
+  },
   REFUNDED: {
     label: "Refunded",
-    badge: "bg-sky-500/15 text-sky-800 dark:text-sky-200",
-    dot: "bg-sky-500",
+    badge: "bg-violet-500/15 text-violet-800 dark:text-violet-200",
+    dot: "bg-violet-500",
   },
 };
 

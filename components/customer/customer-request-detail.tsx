@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowLeft, Info, Loader2, XCircle } from "lucide-react";
+import { ArrowLeft, CreditCard, Info, Loader2, XCircle } from "lucide-react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { RequestDetailView } from "@/components/requests/request-detail-view";
@@ -15,12 +16,15 @@ import {
 import { cn } from "@/lib/utils";
 
 export function CustomerRequestDetail({ requestId }: { requestId: string }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [request, setRequest] = useState<CollectionRequest | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [paying, setPaying] = useState(false);
 
   const fetchRequest = useCallback(
     () => apiFetch<CollectionRequest>(`/api/customer/requests/${requestId}`),
@@ -48,6 +52,44 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
       cancelled = true;
     };
   }, [fetchRequest]);
+
+  useEffect(() => {
+    const payment = searchParams.get("payment");
+    const sessionId = searchParams.get("session_id");
+    if (!payment) return;
+
+    if (payment === "cancelled") {
+      toast.message("Stripe checkout was cancelled. You can try again.");
+      router.replace(`/dashboard/requests/${requestId}`);
+      return;
+    }
+
+    if (payment !== "success" || !sessionId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const result = await apiFetch<{ paymentStatus: string; request: CollectionRequest }>(
+          `/api/payments/checkout-session/${encodeURIComponent(sessionId)}`
+        );
+        if (cancelled) return;
+        if (result.request) setRequest(result.request);
+        if (result.request?.paymentStatus === "PAID") {
+          toast.success("Payment confirmed successfully.");
+        } else {
+          toast.message("Payment is processing. Refresh if the status does not update.");
+        }
+      } catch (error) {
+        if (!cancelled) {
+          toast.error(getApiErrorMessage(error, "Could not confirm payment status."));
+        }
+      } finally {
+        if (!cancelled) router.replace(`/dashboard/requests/${requestId}`);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [requestId, router, searchParams]);
 
   const retry = async () => {
     setLoadError(null);
@@ -144,6 +186,28 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
   }
 
   const canCancel = CANCELLABLE_REQUEST_STATUSES.includes(request.status);
+  const canPay = request.status === "AWAITING_PAYMENT";
+
+  const payWithStripe = async () => {
+    if (!request || paying) return;
+    setPaying(true);
+    try {
+      const result = await apiFetch<{ url: string; sessionId: string }>(
+        "/api/payments/create-checkout-session",
+        {
+          method: "POST",
+          body: JSON.stringify({ requestId: request.id }),
+        }
+      );
+      if (!result.url) {
+        throw new Error("Missing Stripe checkout URL");
+      }
+      window.location.assign(result.url);
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Could not start Stripe checkout."));
+      setPaying(false);
+    }
+  };
 
   return (
     <>
@@ -152,17 +216,27 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
         backHref="/dashboard/requests"
         backLabel="Back to my requests"
         actions={
-          canCancel ? (
-            <Button
-              type="button"
-              variant="destructive"
-              size="lg"
-              className="h-10 px-4 text-sm"
-              onClick={openCancel}
-            >
-              <XCircle className="size-4" />
-              Cancel request
-            </Button>
+          canCancel || canPay ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {canPay && (
+                <Button type="button" size="lg" className="h-10 px-4 text-sm" disabled={paying} onClick={() => void payWithStripe()}>
+                  {paying ? <Loader2 className="size-4 animate-spin" /> : <CreditCard className="size-4" />}
+                  Pay with Stripe
+                </Button>
+              )}
+              {canCancel && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="lg"
+                  className="h-10 px-4 text-sm"
+                  onClick={openCancel}
+                >
+                  <XCircle className="size-4" />
+                  Cancel request
+                </Button>
+              )}
+            </div>
           ) : undefined
         }
         footerNote={
@@ -178,6 +252,12 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
               This request was rejected by an admin. Review the rejection
               reason above, and you can submit a new pickup request at any
               time.
+            </p>
+          ) : request.status === "AWAITING_PAYMENT" ? (
+            <p className="flex items-start gap-2 rounded-2xl border border-border/70 bg-secondary/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+              <Info className="mt-0.5 size-4 shrink-0 text-primary" />
+              Your waste has been collected and the final fee is ready. Complete
+              payment to move this request to recycling/completion.
             </p>
           ) : canCancel ? (
             <p className="flex items-start gap-2 rounded-2xl border border-border/70 bg-secondary/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">

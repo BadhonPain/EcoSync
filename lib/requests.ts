@@ -6,6 +6,7 @@ export const REQUEST_STATUSES = [
   "AWAITING_PAYMENT",
   "PAID",
   "COMPLETED",
+  "REJECTED",
   "CANCELLED",
 ] as const;
 
@@ -19,6 +20,25 @@ export const CANCELLABLE_REQUEST_STATUSES: RequestStatus[] = [
   "REQUESTED",
   "APPROVED",
   "SCHEDULED",
+];
+
+export const REJECTABLE_REQUEST_STATUSES: RequestStatus[] = [
+  "REQUESTED",
+  "APPROVED",
+  "SCHEDULED",
+];
+
+export const REASSIGNABLE_REQUEST_STATUSES: RequestStatus[] = [
+  "APPROVED",
+  "SCHEDULED",
+];
+
+export const DELETABLE_REQUEST_STATUSES: RequestStatus[] = [
+  "REQUESTED",
+  "APPROVED",
+  "SCHEDULED",
+  "REJECTED",
+  "CANCELLED",
 ];
 
 export const PICKUP_TIME_SLOTS = [
@@ -88,6 +108,8 @@ export type CollectionRequest = {
   statusHistory: RequestStatusHistoryEntry[];
   cancelledAt: string | null;
   cancellationReason: string | null;
+  rejectedAt: string | null;
+  rejectionReason: string | null;
   collectedAt: string | null;
   collectionNotes: string | null;
   recyclingSummary: Record<string, unknown> | null;
@@ -165,6 +187,12 @@ export const REQUEST_STATUS_META: Record<
     badge: "bg-green-600/15 text-green-800 dark:text-green-200",
     dot: "bg-green-600",
   },
+  REJECTED: {
+    label: "Rejected",
+    description: "An admin rejected this collection request. See the rejection reason for details.",
+    badge: "bg-rose-500/15 text-rose-800 dark:text-rose-200",
+    dot: "bg-rose-500",
+  },
   CANCELLED: {
     label: "Cancelled",
     description: "This collection request was cancelled.",
@@ -172,6 +200,32 @@ export const REQUEST_STATUS_META: Record<
     dot: "bg-muted-foreground",
   },
 };
+
+const RECORD_REQUEST_STATUSES: RequestStatus[] = [
+  "COLLECTED",
+  "AWAITING_PAYMENT",
+  "PAID",
+  "COMPLETED",
+];
+
+/**
+ * Mirrors the backend guard: requests with recorded collection data or any
+ * payment activity must never be deleted.
+ */
+export function requestHasRecords(request: CollectionRequest): boolean {
+  if (RECORD_REQUEST_STATUSES.includes(request.status)) return true;
+  if (request.collectedAt) return true;
+  if (request.finalTotal !== null) return true;
+  if (request.paymentStatus !== "UNPAID") return true;
+  return request.items.some((item) => item.actualWeightKg !== null);
+}
+
+export function isRequestDeletable(request: CollectionRequest): boolean {
+  return (
+    DELETABLE_REQUEST_STATUSES.includes(request.status) &&
+    !requestHasRecords(request)
+  );
+}
 
 export const PAYMENT_STATUS_META: Record<
   PaymentStatus,

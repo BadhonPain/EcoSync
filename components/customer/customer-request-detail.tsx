@@ -166,25 +166,32 @@ export function CustomerRequestDetail({ requestId }: { requestId: string }) {
           ) : undefined
         }
         footerNote={
-          !canCancel && request.status !== "CANCELLED" ? (
-            <p className="flex items-start gap-2 rounded-2xl border border-border/70 bg-secondary/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-              <Info className="mt-0.5 size-4 shrink-0 text-primary" />
-              This request can no longer be cancelled because collection has
-              started or the request is closed. Contact support if you need
-              help with an active collection.
-            </p>
-          ) : request.status === "CANCELLED" ? (
+          request.status === "CANCELLED" ? (
             <p className="flex items-start gap-2 rounded-2xl border border-border/70 bg-secondary/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
               <Info className="mt-0.5 size-4 shrink-0 text-primary" />
               This request was cancelled. You can create a new pickup request
               at any time.
             </p>
-          ) : (
+          ) : request.status === "REJECTED" ? (
+            <p className="flex items-start gap-2 rounded-2xl border border-border/70 bg-secondary/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+              <Info className="mt-0.5 size-4 shrink-0 text-primary" />
+              This request was rejected by an admin. Review the rejection
+              reason above, and you can submit a new pickup request at any
+              time.
+            </p>
+          ) : canCancel ? (
             <p className="flex items-start gap-2 rounded-2xl border border-border/70 bg-secondary/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
               <Info className="mt-0.5 size-4 shrink-0 text-primary" />
               You can cancel this request while it is Requested, Approved or
               Scheduled. Once collection starts, cancellation is no longer
               available.
+            </p>
+          ) : (
+            <p className="flex items-start gap-2 rounded-2xl border border-border/70 bg-secondary/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+              <Info className="mt-0.5 size-4 shrink-0 text-primary" />
+              This request can no longer be cancelled because collection has
+              started or the request is closed. Contact support if you need
+              help with an active collection.
             </p>
           )
         }

@@ -11,6 +11,7 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel = "Keep request",
   loading = false,
+  loadingLabel = "Cancelling...",
   error,
   onConfirm,
   onClose,
@@ -21,6 +22,7 @@ export function ConfirmDialog({
   confirmLabel: string;
   cancelLabel?: string;
   loading?: boolean;
+  loadingLabel?: string;
   error?: string | null;
   onConfirm: () => void;
   onClose: () => void;
@@ -104,7 +106,7 @@ export function ConfirmDialog({
             disabled={loading}
           >
             {loading && <Loader2 className="size-4 animate-spin" />}
-            {loading ? "Cancelling..." : confirmLabel}
+            {loading ? loadingLabel : confirmLabel}
           </Button>
         </div>
       </div>

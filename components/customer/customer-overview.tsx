@@ -9,7 +9,6 @@ import {
   ChevronRight,
   ClipboardList,
   Clock,
-  CreditCard,
   Loader2,
   Plus,
   Recycle,
@@ -48,15 +47,19 @@ type SummaryCard = {
 function buildSummaryCards(overview: CustomerOverview): SummaryCard[] {
   const { stats, statusCounts } = overview;
   const cancelled = statusCounts.CANCELLED ?? 0;
+  const rejected = statusCounts.REJECTED ?? 0;
+  const closedHints = [
+    cancelled > 0 ? `${cancelled} cancelled` : null,
+    rejected > 0 ? `${rejected} rejected` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return [
     {
       label: "Total requests",
       value: String(stats.totalRequests),
-      hint:
-        cancelled > 0
-          ? `${cancelled} cancelled`
-          : "All requests you have submitted",
+      hint: closedHints || "All requests you have submitted",
       icon: ClipboardList,
     },
     {

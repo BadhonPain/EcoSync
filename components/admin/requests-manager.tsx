@@ -21,14 +21,18 @@ import {
   formatDateOnly,
   formatDateTime,
   formatWeight,
+  PAYMENT_STATUS_META,
+  PAYMENT_STATUSES,
   REQUEST_STATUS_META,
   REQUEST_STATUSES,
   type CollectionRequest,
+  type PaymentStatus,
   type RequestStatus,
 } from "@/lib/requests";
 import { cn } from "@/lib/utils";
 
 type StatusFilter = RequestStatus | "ALL";
+type PaymentFilter = PaymentStatus | "ALL";
 type SortOrder = "newest" | "oldest";
 
 export function AdminRequestsManager() {
@@ -38,6 +42,7 @@ export function AdminRequestsManager() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+  const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("ALL");
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
 
   const fetchRequests = useCallback(
@@ -96,7 +101,9 @@ export function AdminRequestsManager() {
         request.customer.email.toLowerCase().includes(term);
       const matchesStatus =
         statusFilter === "ALL" || request.status === statusFilter;
-      return matchesSearch && matchesStatus;
+      const matchesPayment =
+        paymentFilter === "ALL" || request.paymentStatus === paymentFilter;
+      return matchesSearch && matchesStatus && matchesPayment;
     });
 
     return filtered.sort((a, b) => {
@@ -104,15 +111,21 @@ export function AdminRequestsManager() {
         new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
       return sortOrder === "oldest" ? diff : -diff;
     });
-  }, [requests, search, sortOrder, statusFilter]);
+  }, [paymentFilter, requests, search, sortOrder, statusFilter]);
 
   const waitingForReview =
     requests?.filter((request) => request.status === "REQUESTED").length ?? 0;
-  const hasFilters = search.trim() !== "" || statusFilter !== "ALL";
+  const rejectedCount =
+    requests?.filter((request) => request.status === "REJECTED").length ?? 0;
+  const hasFilters =
+    search.trim() !== "" ||
+    statusFilter !== "ALL" ||
+    paymentFilter !== "ALL";
 
   const clearFilters = () => {
     setSearch("");
     setStatusFilter("ALL");
+    setPaymentFilter("ALL");
     setSortOrder("newest");
   };
 
@@ -128,8 +141,9 @@ export function AdminRequestsManager() {
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             Every pickup request submitted by customers appears here. Search by
-            request number or customer, filter by status and open a request to
-            review its details.
+            request number or customer, filter by status and payment state, and
+            open a request to review details or approve, reject, reassign and
+            cancel it.
           </p>
         </div>
         <Button
@@ -146,7 +160,7 @@ export function AdminRequestsManager() {
       </div>
 
       <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs">
-        <div className="grid gap-3 md:grid-cols-[1fr_200px_180px] md:items-end">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1fr_190px_170px_170px] xl:items-end">
           <div className="space-y-1.5">
             <label
               htmlFor="admin-request-search"
@@ -191,6 +205,31 @@ export function AdminRequestsManager() {
 
           <div className="space-y-1.5">
             <label
+              htmlFor="admin-request-payment-filter"
+              className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
+            >
+              <SlidersHorizontal className="size-3.5" />
+              Payment status
+            </label>
+            <select
+              id="admin-request-payment-filter"
+              value={paymentFilter}
+              onChange={(event) =>
+                setPaymentFilter(event.target.value as PaymentFilter)
+              }
+              className="h-10 w-full rounded-lg border border-input bg-background/80 px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+            >
+              <option value="ALL">All payment states</option>
+              {PAYMENT_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {PAYMENT_STATUS_META[status].label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label
               htmlFor="admin-request-sort"
               className="text-xs font-medium text-muted-foreground"
             >
@@ -221,6 +260,12 @@ export function AdminRequestsManager() {
                 {waitingForReview}
               </span>{" "}
               awaiting review
+            </span>
+            <span>
+              <span className="font-semibold text-foreground">
+                {rejectedCount}
+              </span>{" "}
+              rejected
             </span>
             <span>
               Showing{" "}

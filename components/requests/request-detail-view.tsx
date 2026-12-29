@@ -12,6 +12,7 @@ import {
   Scale,
   Truck,
   UserRound,
+  XCircle,
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -442,6 +443,19 @@ export function RequestDetailView({
                 </InfoRow>
                 <InfoRow label="Reason">
                   {request.cancellationReason || "No reason provided"}
+                </InfoRow>
+              </dl>
+            </DetailCard>
+          )}
+
+          {request.status === "REJECTED" && (
+            <DetailCard title="Rejection" icon={XCircle}>
+              <dl className="space-y-3">
+                <InfoRow label="Rejected at">
+                  {formatDateTime(request.rejectedAt)}
+                </InfoRow>
+                <InfoRow label="Reason">
+                  {request.rejectionReason || "No reason provided"}
                 </InfoRow>
               </dl>
             </DetailCard>

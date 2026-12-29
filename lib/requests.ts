@@ -95,6 +95,30 @@ export type CollectionRequest = {
   updatedAt: string;
 };
 
+export type CustomerOverviewStats = {
+  totalRequests: number;
+  pendingRequests: number;
+  scheduledPickups: number;
+  completedCollections: number;
+  totalWasteCollectedKg: number;
+  totalAmountPaid: number;
+};
+
+export type CustomerOverview = {
+  role: "customer";
+  message?: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    phoneNumber?: string | null;
+  };
+  stats: CustomerOverviewStats;
+  statusCounts: Record<RequestStatus, number>;
+  recentRequests: CollectionRequest[];
+  generatedAt: string;
+};
+
 export const REQUEST_STATUS_META: Record<
   RequestStatus,
   { label: string; description: string; badge: string; dot: string }

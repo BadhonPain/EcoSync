@@ -156,30 +156,17 @@ export function AdminOverview({ userName }: { userName: string }) {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Collection requests"
-          value={requests ? String(requests.length) : loading ? null : "—"}
-          hint={`${pendingRequests} awaiting review`}
-          icon={ClipboardList}
-        />
-        <StatCard
-          label="Operators"
-          value={operators ? String(operators.length) : loading ? null : "—"}
-          hint={`${activeOperators} active`}
-          icon={UsersRound}
-        />
-        <StatCard
-          label="Total categories"
-          value={categories ? String(categories.length) : loading ? null : "—"}
-          hint={`${activeCategories} active`}
-          icon={Tags}
-        />
-        <StatCard
-          label="Service areas"
-          value={areas ? String(areas.length) : loading ? null : "—"}
-          hint={`${activeAreas} active`}
-          icon={MapPinned}
-        />
+        <StatCard label="Collection requests" value={requests ? String(requests.length) : loading ? null : "—"} hint={`${pendingRequests} awaiting review`} icon={ClipboardList} />
+        <StatCard label="Operators" value={operators ? String(operators.length) : loading ? null : "—"} hint={`${activeOperators} active`} icon={UsersRound} />
+        <StatCard label="Total categories" value={categories ? String(categories.length) : loading ? null : "—"} hint={`${activeCategories} active`} icon={Tags} />
+        <StatCard label="Service areas" value={areas ? String(areas.length) : loading ? null : "—"} hint={`${activeAreas} active`} icon={MapPinned} />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Completed" value={requests ? String(requests.filter((r) => r.status === "COMPLETED").length) : loading ? null : "—"} hint="Completed collections" icon={ClipboardList} />
+        <StatCard label="Awaiting payment" value={requests ? String(requests.filter((r) => r.status === "AWAITING_PAYMENT").length) : loading ? null : "—"} hint="Collected, not paid" icon={ClipboardList} />
+        <StatCard label="Collected weight" value={requests ? `${requests.reduce((s, r) => s + r.items.reduce((iS, i) => iS + (typeof i.actualWeightKg === "number" ? i.actualWeightKg : 0), 0), 0).toFixed(2)} kg` : loading ? null : "—"} hint="Recorded actual weight" icon={ClipboardList} />
+        <StatCard label="Paid revenue" value={requests ? formatCurrency(requests.filter((r) => r.paymentStatus === "PAID").reduce((s, r) => s + (typeof r.finalTotal === "number" ? r.finalTotal : 0), 0)) : loading ? null : "—"} hint="Paid final totals" icon={ClipboardList} />
       </div>
 
       <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-xs">

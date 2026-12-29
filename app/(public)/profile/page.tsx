@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { CustomerPaymentHistory } from "@/components/profile/payment-history";
+import { ProfileEditor } from "@/components/profile/profile-editor";
 import { buttonVariants } from "@/components/ui/button";
 import { getDashboardPath, getRoleLabel, isUserRole } from "@/lib/auth-utils";
 import { getServerSession } from "@/lib/server-auth";
@@ -110,6 +111,7 @@ export default async function ProfilePage() {
           </div>
         </div>
 
+        <ProfileEditor initialUser={{ name: user.name || "", email: user.email || "", phoneNumber: user.phoneNumber ?? null, image: (user as { image?: string | null }).image ?? null, role }} />
         {role === "customer" && <CustomerPaymentHistory />}
       </div>
     </section>

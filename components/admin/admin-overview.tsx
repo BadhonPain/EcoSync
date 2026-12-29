@@ -9,6 +9,8 @@ import {
   Plus,
   RefreshCw,
   Tags,
+  UserPlus,
+  UsersRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -20,6 +22,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { apiFetch, getApiErrorMessage } from "@/lib/api";
 import type { ServiceArea } from "@/lib/areas";
 import type { Category } from "@/lib/categories";
+import type { OperatorAccount } from "@/lib/operators";
 import {
   formatCurrency,
   formatDateTime,
@@ -31,15 +34,17 @@ type OverviewData = {
   categories: Category[];
   areas: ServiceArea[];
   requests: CollectionRequest[];
+  operators: OperatorAccount[];
 };
 
 async function fetchOverview(): Promise<OverviewData> {
-  const [categories, areas, requests] = await Promise.all([
+  const [categories, areas, requests, operators] = await Promise.all([
     apiFetch<Category[]>("/api/admin/categories"),
     apiFetch<ServiceArea[]>("/api/admin/areas"),
     apiFetch<CollectionRequest[]>("/api/admin/requests"),
+    apiFetch<OperatorAccount[]>("/api/admin/operators"),
   ]);
-  return { categories, areas, requests };
+  return { categories, areas, requests, operators };
 }
 
 export function AdminOverview({ userName }: { userName: string }) {
@@ -86,9 +91,11 @@ export function AdminOverview({ userName }: { userName: string }) {
   const categories = data?.categories ?? null;
   const areas = data?.areas ?? null;
   const requests = data?.requests ?? null;
+  const operators = data?.operators ?? null;
 
   const activeCategories = categories?.filter((item) => item.active).length ?? 0;
   const activeAreas = areas?.filter((item) => item.active).length ?? 0;
+  const activeOperators = operators?.filter((item) => item.active).length ?? 0;
   const pendingRequests =
     requests?.filter((item) => item.status === "REQUESTED").length ?? 0;
 
@@ -112,9 +119,10 @@ export function AdminOverview({ userName }: { userName: string }) {
             Welcome back, {userName.trim().split(/\s+/)[0] || userName}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Review incoming pickup requests and manage the waste categories and
-            service areas customers can choose from. Changes take effect
-            immediately across the public website and new pickup requests.
+            Review incoming pickup requests, manage Operator accounts, and
+            maintain the waste categories and service areas customers can
+            choose from. Changes take effect immediately across the public
+            website and new pickup requests.
           </p>
         </div>
         <button
@@ -155,15 +163,15 @@ export function AdminOverview({ userName }: { userName: string }) {
           icon={ClipboardList}
         />
         <StatCard
+          label="Operators"
+          value={operators ? String(operators.length) : loading ? null : "—"}
+          hint={`${activeOperators} active`}
+          icon={UsersRound}
+        />
+        <StatCard
           label="Total categories"
           value={categories ? String(categories.length) : loading ? null : "—"}
           hint={`${activeCategories} active`}
-          icon={Tags}
-        />
-        <StatCard
-          label="Active categories"
-          value={categories ? String(activeCategories) : loading ? null : "—"}
-          hint="Visible to customers"
           icon={Tags}
         />
         <StatCard
@@ -252,7 +260,39 @@ export function AdminOverview({ userName }: { userName: string }) {
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/15 to-lime-300/25 text-primary">
+            <UsersRound className="size-5.5" />
+          </span>
+          <h2 className="font-heading mt-4 text-xl font-bold tracking-tight">
+            Collection operators
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            Create Operator accounts, review assigned requests and collection
+            statistics, and activate or deactivate accounts.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href="/admin/operators"
+              className={cn(buttonVariants({ size: "lg" }), "h-10 px-4 text-sm")}
+            >
+              Manage operators
+              <ArrowRight className="size-4" />
+            </Link>
+            <Link
+              href="/admin/operators?new=1"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "h-10 px-4 text-sm"
+              )}
+            >
+              <UserPlus className="size-4" />
+              Add operator
+            </Link>
+          </div>
+        </section>
+
         <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
           <span className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/15 to-lime-300/25 text-primary">
             <Tags className="size-5.5" />
@@ -319,8 +359,9 @@ export function AdminOverview({ userName }: { userName: string }) {
       </div>
 
       <p className="rounded-2xl border border-border/70 bg-secondary/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-        Operator management, pickup assignment, scheduling, payments and
-        analytics will be added to this workspace in the next milestones.
+        Request approval and operator assignment, pickup scheduling, payments,
+        recycling tracking and advanced analytics will be added to this
+        workspace in the next milestones.
       </p>
     </div>
   );

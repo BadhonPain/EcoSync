@@ -1,6 +1,12 @@
 "use client";
 
-import { ClipboardList, LayoutDashboard, MapPinned, Tags } from "lucide-react";
+import {
+  ClipboardList,
+  LayoutDashboard,
+  MapPinned,
+  Tags,
+  UsersRound,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -11,6 +17,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { label: "Overview", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Requests", href: "/admin/requests", icon: ClipboardList },
+  { label: "Operators", href: "/admin/operators", icon: UsersRound },
   { label: "Categories", href: "/admin/categories", icon: Tags },
   { label: "Service Areas", href: "/admin/areas", icon: MapPinned },
 ];

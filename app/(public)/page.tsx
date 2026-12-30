@@ -33,7 +33,6 @@ import { getServerSession } from "@/lib/server-auth";
 import { cn } from "@/lib/utils";
 
 export const metadata = {
-  title: "Smart Waste Collection & Recycling",
   description:
     "EcoSync helps households and businesses request waste pickups, track collections, pay securely and follow their waste from pickup to recycling.",
 };

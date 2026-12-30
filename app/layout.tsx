@@ -16,7 +16,7 @@ const fontMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "EcoSync — Smart Waste Collection & Recycling",
+    default: "EcoSync | Smart Waste Management",
     template: "%s | EcoSync",
   },
   description:

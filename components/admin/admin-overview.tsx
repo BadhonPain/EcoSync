@@ -29,6 +29,7 @@ import {
   type CollectionRequest,
 } from "@/lib/requests";
 import { cn } from "@/lib/utils";
+import { AdminAnalyticsOverview } from "@/components/admin/analytics-overview";
 
 type OverviewData = {
   categories: Category[];
@@ -168,6 +169,8 @@ export function AdminOverview({ userName }: { userName: string }) {
         <StatCard label="Collected weight" value={requests ? `${requests.reduce((s, r) => s + r.items.reduce((iS, i) => iS + (typeof i.actualWeightKg === "number" ? i.actualWeightKg : 0), 0), 0).toFixed(2)} kg` : loading ? null : "—"} hint="Recorded actual weight" icon={ClipboardList} />
         <StatCard label="Paid revenue" value={requests ? formatCurrency(requests.filter((r) => r.paymentStatus === "PAID").reduce((s, r) => s + (typeof r.finalTotal === "number" ? r.finalTotal : 0), 0)) : loading ? null : "—"} hint="Paid final totals" icon={ClipboardList} />
       </div>
+
+      <AdminAnalyticsOverview />
 
       <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-xs">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

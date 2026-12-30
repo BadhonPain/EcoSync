@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { AssistantChatWidget } from "@/components/assistant/chat-widget";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
@@ -52,6 +53,7 @@ export default function RootLayout({
         <ThemeProvider>
           {children}
           <Toaster position="top-right" closeButton />
+          <AssistantChatWidget />
         </ThemeProvider>
       </body>
     </html>

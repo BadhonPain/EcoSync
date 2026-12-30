@@ -40,6 +40,8 @@ export function CustomerRequestsList() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 8;
 
   const fetchRequests = useCallback(
     () => apiFetch<CollectionRequest[]>("/api/customer/requests"),
@@ -104,6 +106,12 @@ export function CustomerRequestsList() {
     });
   }, [requests, search, sortOrder, statusFilter]);
 
+
+
+  const totalPages = Math.max(Math.ceil(filteredRequests.length / PAGE_SIZE), 1);
+  const safePage = Math.min(page, totalPages);
+  const pagedRequests = filteredRequests.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
   const hasFilters = search.trim() !== "" || statusFilter !== "ALL";
   const loading = !requests && !loadError;
 
@@ -111,6 +119,7 @@ export function CustomerRequestsList() {
     setSearch("");
     setStatusFilter("ALL");
     setSortOrder("newest");
+    setPage(1);
   };
 
   return (
@@ -150,7 +159,7 @@ export function CustomerRequestsList() {
             <Input
               id="request-search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => { setSearch(event.target.value); setPage(1); }}
               placeholder="e.g. ECO-261229-A1B2C3"
               className="h-10 bg-background/80 text-sm"
             />
@@ -167,9 +176,10 @@ export function CustomerRequestsList() {
             <select
               id="request-status-filter"
               value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as StatusFilter)
-              }
+              onChange={(event) => {
+                setStatusFilter(event.target.value as StatusFilter);
+                setPage(1);
+              }}
               className="h-10 w-full rounded-lg border border-input bg-background/80 px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
             >
               <option value="ALL">All statuses</option>
@@ -191,7 +201,7 @@ export function CustomerRequestsList() {
             <select
               id="request-sort"
               value={sortOrder}
-              onChange={(event) => setSortOrder(event.target.value as SortOrder)}
+              onChange={(event) => { setSortOrder(event.target.value as SortOrder); setPage(1); }}
               className="h-10 w-full rounded-lg border border-input bg-background/80 px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
             >
               <option value="newest">Newest first</option>
@@ -303,7 +313,7 @@ export function CustomerRequestsList() {
               {loadError}
             </div>
           )}
-          {filteredRequests.map((request) => {
+          {pagedRequests.map((request) => {
             const categoryNames = request.items.map((item) => item.name);
             const pickupDate = request.scheduledDate ?? request.pickup.preferredDate;
             return (
@@ -384,6 +394,18 @@ export function CustomerRequestsList() {
               </article>
             );
           })}
+          {filteredRequests.length > PAGE_SIZE && (
+            <div className="flex items-center justify-between gap-3 border-t border-border/70 px-4 py-3 sm:px-5">
+              <p className="text-xs text-muted-foreground">
+                Showing {(safePage - 1) * PAGE_SIZE + 1}-{Math.min(safePage * PAGE_SIZE, filteredRequests.length)} of {filteredRequests.length}
+              </p>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" className="h-8" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Previous</Button>
+                <span className="text-xs text-muted-foreground">Page {safePage} / {totalPages}</span>
+                <Button variant="outline" size="sm" className="h-8" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>Next</Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

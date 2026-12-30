@@ -44,6 +44,8 @@ export function AdminRequestsManager() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("ALL");
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 10;
 
   const fetchRequests = useCallback(
     () => apiFetch<CollectionRequest[]>("/api/admin/requests"),
@@ -113,6 +115,11 @@ export function AdminRequestsManager() {
     });
   }, [paymentFilter, requests, search, sortOrder, statusFilter]);
 
+
+  const totalPages = Math.max(Math.ceil(filteredRequests.length / PAGE_SIZE), 1);
+  const safePage = Math.min(page, totalPages);
+  const pagedRequests = filteredRequests.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
   const waitingForReview =
     requests?.filter((request) => request.status === "REQUESTED").length ?? 0;
   const rejectedCount =
@@ -127,6 +134,7 @@ export function AdminRequestsManager() {
     setStatusFilter("ALL");
     setPaymentFilter("ALL");
     setSortOrder("newest");
+    setPage(1);
   };
 
   return (
@@ -172,7 +180,7 @@ export function AdminRequestsManager() {
             <Input
               id="admin-request-search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => { setSearch(event.target.value); setPage(1); }}
               placeholder="Request number, name or email"
               className="h-10 bg-background/80 text-sm"
             />
@@ -189,9 +197,10 @@ export function AdminRequestsManager() {
             <select
               id="admin-request-status-filter"
               value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as StatusFilter)
-              }
+              onChange={(event) => {
+                setStatusFilter(event.target.value as StatusFilter);
+                setPage(1);
+              }}
               className="h-10 w-full rounded-lg border border-input bg-background/80 px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
             >
               <option value="ALL">All statuses</option>
@@ -214,9 +223,10 @@ export function AdminRequestsManager() {
             <select
               id="admin-request-payment-filter"
               value={paymentFilter}
-              onChange={(event) =>
-                setPaymentFilter(event.target.value as PaymentFilter)
-              }
+              onChange={(event) => {
+                setPaymentFilter(event.target.value as PaymentFilter);
+                setPage(1);
+              }}
               className="h-10 w-full rounded-lg border border-input bg-background/80 px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
             >
               <option value="ALL">All payment states</option>
@@ -238,7 +248,7 @@ export function AdminRequestsManager() {
             <select
               id="admin-request-sort"
               value={sortOrder}
-              onChange={(event) => setSortOrder(event.target.value as SortOrder)}
+              onChange={(event) => { setSortOrder(event.target.value as SortOrder); setPage(1); }}
               className="h-10 w-full rounded-lg border border-input bg-background/80 px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
             >
               <option value="newest">Newest first</option>
@@ -342,7 +352,7 @@ export function AdminRequestsManager() {
               {loadError}
             </div>
           )}
-          {filteredRequests.map((request) => {
+          {pagedRequests.map((request) => {
             const categoryNames = request.items.map((item) => item.name);
             const totalEstimatedWeight = request.items.reduce(
               (sum, item) => sum + item.estimatedWeightKg,
@@ -429,6 +439,18 @@ export function AdminRequestsManager() {
               </article>
             );
           })}
+          {filteredRequests.length > PAGE_SIZE && (
+            <div className="flex items-center justify-between gap-3 border-t border-border/70 px-4 py-3 sm:px-5">
+              <p className="text-xs text-muted-foreground">
+                Showing {(safePage - 1) * PAGE_SIZE + 1}-{Math.min(safePage * PAGE_SIZE, filteredRequests.length)} of {filteredRequests.length}
+              </p>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" className="h-8" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Previous</Button>
+                <span className="text-xs text-muted-foreground">Page {safePage} / {totalPages}</span>
+                <Button variant="outline" size="sm" className="h-8" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>Next</Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

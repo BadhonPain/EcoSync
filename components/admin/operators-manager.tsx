@@ -714,6 +714,8 @@ export function OperatorsManager({
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 10;
 
   const fetchOperators = useCallback(
     () => apiFetch<OperatorAccount[]>("/api/admin/operators"),
@@ -879,6 +881,11 @@ export function OperatorsManager({
     });
   }, [operators, search, statusFilter, sortOrder]);
 
+
+  const totalOperatorPages = Math.max(Math.ceil((filteredOperators?.length ?? 0) / PAGE_SIZE), 1);
+  const safeOperatorPage = Math.min(page, totalOperatorPages);
+  const pagedOperators = filteredOperators?.slice((safeOperatorPage - 1) * PAGE_SIZE, safeOperatorPage * PAGE_SIZE) ?? null;
+
   const activeCount = operators?.filter((item) => item.active).length ?? 0;
   const inactiveCount = operators ? operators.length - activeCount : 0;
   const hasFilters = search.trim().length > 0 || statusFilter !== "all";
@@ -954,7 +961,7 @@ export function OperatorsManager({
             <Input
               id="operator-search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => { setSearch(event.target.value); setPage(1); }}
               placeholder="Name, email or phone number"
               className="h-10 bg-background/80 text-sm"
             />
@@ -970,9 +977,10 @@ export function OperatorsManager({
             <select
               id="operator-status-filter"
               value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as StatusFilter)
-              }
+              onChange={(event) => {
+                setStatusFilter(event.target.value as StatusFilter);
+                setPage(1);
+              }}
               className="h-10 w-full rounded-lg border border-input bg-background/80 px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
             >
               <option value="all">All operators</option>
@@ -991,9 +999,10 @@ export function OperatorsManager({
             <select
               id="operator-sort"
               value={sortOrder}
-              onChange={(event) =>
-                setSortOrder(event.target.value as SortOrder)
-              }
+              onChange={(event) => {
+                setSortOrder(event.target.value as SortOrder);
+                setPage(1);
+              }}
               className="h-10 w-full rounded-lg border border-input bg-background/80 px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
             >
               <option value="newest">Newest first</option>
@@ -1095,6 +1104,7 @@ export function OperatorsManager({
             onClick={() => {
               setSearch("");
               setStatusFilter("all");
+              setPage(1);
             }}
           >
             Clear filters
@@ -1102,7 +1112,7 @@ export function OperatorsManager({
         </div>
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
-          {filteredOperators.map((operator) => {
+          {(pagedOperators ?? []).map((operator) => {
             const busy = busyId === operator.id;
             const recordCount = operator.stats.totalAssigned;
             return (
@@ -1220,6 +1230,18 @@ export function OperatorsManager({
               </article>
             );
           })}
+          {(filteredOperators?.length ?? 0) > PAGE_SIZE && (
+            <div className="flex items-center justify-between gap-3 border-t border-border/70 px-4 py-3 sm:px-5">
+              <p className="text-xs text-muted-foreground">
+                Showing {(safeOperatorPage - 1) * PAGE_SIZE + 1}-{Math.min(safeOperatorPage * PAGE_SIZE, filteredOperators?.length ?? 0)} of {filteredOperators?.length ?? 0}
+              </p>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" className="h-8" disabled={safeOperatorPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Previous</Button>
+                <span className="text-xs text-muted-foreground">Page {safeOperatorPage} / {totalOperatorPages}</span>
+                <Button variant="outline" size="sm" className="h-8" disabled={safeOperatorPage >= totalOperatorPages} onClick={() => setPage((p) => Math.min(totalOperatorPages, p + 1))}>Next</Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

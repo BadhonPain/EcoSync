@@ -274,10 +274,22 @@ function CategoryCard({ category }: { category: Category }) {
   );
 }
 
+async function getPublicStats() {
+  try {
+    const res = await fetch(`${(process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/+$/, "")}/api/stats/public`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return (json?.data ?? null) as { activeCategories: number; activeAreas: number; completedPickups: number; totalWasteCollectedKg: number } | null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function HomePage() {
-  const [categoriesResult, session] = await Promise.all([
+  const [categoriesResult, session, stats] = await Promise.all([
     getActiveCategories(),
     getServerSession().catch(() => null),
+    getPublicStats(),
   ]);
   const { categories, unavailable } = categoriesResult;
 
@@ -359,20 +371,12 @@ export default async function HomePage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-muted-foreground">
-                  Simple pickup steps
-                </dt>
-                <dd className="font-heading mt-1 text-2xl font-bold text-foreground">
-                  5
-                </dd>
+                <dt className="text-xs font-medium text-muted-foreground">Service areas</dt>
+                <dd className="font-heading mt-1 text-2xl font-bold text-foreground">{stats?.activeAreas ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-muted-foreground">
-                  Dedicated portals
-                </dt>
-                <dd className="font-heading mt-1 text-2xl font-bold text-foreground">
-                  3
-                </dd>
+                <dt className="text-xs font-medium text-muted-foreground">Completed pickups</dt>
+                <dd className="font-heading mt-1 text-2xl font-bold text-foreground">{stats?.completedPickups ?? "—"}</dd>
               </div>
             </dl>
           </div>

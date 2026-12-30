@@ -16,6 +16,7 @@ export type AnalyticsKpis = {
   cancelledRequests: number;
   rejectedRequests: number;
   paidRevenue: number;
+  paidRevenueInRange?: number;
   totalCollectedKg: number;
   totalRecycledKg: number;
   totalEstimatedKg: number;

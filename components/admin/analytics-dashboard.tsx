@@ -150,6 +150,9 @@ export function AnalyticsDashboard() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button variant="outline" className="h-10" onClick={() => { setPreset("30d"); setGranularity("day"); setFrom(""); setTo(""); void load({ preset: "30d", granularity: "day", useRange: false }); }} disabled={loading}>
+            Reset
+          </Button>
           <Button variant="outline" className="h-10" onClick={() => void load({ useRange: Boolean(from && to) })} disabled={loading}>
             <RefreshCw className={cn("size-4", loading && "animate-spin")} /> Refresh
           </Button>
@@ -203,10 +206,10 @@ export function AnalyticsDashboard() {
       ) : data ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            <StatCard label="Waste collected" value={formatKg(data.kpis.totalCollectedKg)} hint="Recorded actual weight" icon={Scale} />
-            <StatCard label="Waste recycled" value={formatKg(data.kpis.totalRecycledKg)} hint="Completed collections" icon={Recycle} />
+            <StatCard label="Waste collected" value={formatKg(data.kpis.totalCollectedKg)} hint="Recorded actual weight (selected period)" icon={Scale} />
+            <StatCard label="Waste recycled" value={formatKg(data.kpis.totalRecycledKg)} hint="Completed collections (selected period)" icon={Recycle} />
             <StatCard label="Pending requests" value={String(data.kpis.pendingRequests)} hint="Awaiting review" icon={Truck} />
-            <StatCard label="Completed collections" value={String(data.kpis.completedCollections)} hint={`${data.kpis.collectedCollections} collected total`} icon={Leaf} />
+            <StatCard label="Completed collections" value={String(data.kpis.completedCollections)} hint={`${data.kpis.collectedCollections} collected in period`} icon={Leaf} />
             <StatCard label="Recycling rate" value={pct(data.kpis.recyclingRate)} hint="Recycled / collected weight" icon={TrendingUp} />
           </div>
 

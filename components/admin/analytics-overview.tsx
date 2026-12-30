@@ -217,10 +217,10 @@ export function AdminAnalyticsOverview() {
           ) : data ? (
             <div className="mt-5 space-y-5">
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-                <KpiCard label="Waste collected" value={formatKg(data.kpis.totalCollectedKg)} hint="Recorded actual weight" icon={Scale} tone="emerald" />
-                <KpiCard label="Waste recycled" value={formatKg(data.kpis.totalRecycledKg)} hint="Completed collections" icon={Recycle} tone="lime" />
+                <KpiCard label="Waste collected" value={formatKg(data.kpis.totalCollectedKg)} hint="Recorded actual weight (selected period)" icon={Scale} tone="emerald" />
+                <KpiCard label="Waste recycled" value={formatKg(data.kpis.totalRecycledKg)} hint="Completed collections (selected period)" icon={Recycle} tone="lime" />
                 <KpiCard label="Pending requests" value={String(data.kpis.pendingRequests)} hint="Awaiting review" icon={Truck} tone="amber" />
-                <KpiCard label="Completed collections" value={String(data.kpis.completedCollections)} hint={`${data.kpis.collectedCollections} collected total`} icon={Leaf} tone="emerald" />
+                <KpiCard label="Completed collections" value={String(data.kpis.completedCollections)} hint={`${data.kpis.collectedCollections} collected in period`} icon={Leaf} tone="emerald" />
                 <KpiCard label="Recycling rate" value={`${data.kpis.recyclingRate}%`} hint="Recycled / collected weight" icon={TrendingUp} tone="sky" />
               </div>
 

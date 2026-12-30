@@ -8,6 +8,7 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  ImagePlus,
   Info,
   Loader2,
   MapPin,
@@ -35,6 +36,7 @@ import {
   todayDateInput,
   type CollectionRequest,
 } from "@/lib/requests";
+import { uploadImageToImgbb } from "@/lib/upload";
 import { cn } from "@/lib/utils";
 
 type Step = 1 | 2 | 3 | 4;
@@ -104,6 +106,7 @@ export function RequestPickupWizard() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [details, setDetails] = useState<Record<string, ItemDetail>>({});
   const [itemErrors, setItemErrors] = useState<Record<string, string>>({});
+  const [uploadingImageFor, setUploadingImageFor] = useState<string | null>(null);
 
   const [address, setAddress] = useState("");
   const [areaId, setAreaId] = useState("");
@@ -839,6 +842,31 @@ export function RequestPickupWizard() {
                                 placeholder="https://... or /path/to/photo.jpg"
                                 className="h-10 bg-background/80 text-sm"
                               />
+                              <label className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-10 shrink-0 cursor-pointer gap-1.5 px-3")}>
+                                {uploadingImageFor === category.id ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
+                                {uploadingImageFor === category.id ? "Uploading" : "Upload"}
+                                <input
+                                  type="file"
+                                  accept="image/png,image/jpeg,image/webp,image/gif"
+                                  className="hidden"
+                                  disabled={uploadingImageFor !== null}
+                                  onChange={async (event) => {
+                                    const file = event.target.files?.[0];
+                                    event.target.value = "";
+                                    if (!file) return;
+                                    setUploadingImageFor(category.id);
+                                    try {
+                                      const url = await uploadImageToImgbb(file);
+                                      updateDetail(category.id, "imageUrl", url);
+                                      toast.success("Image uploaded.");
+                                    } catch (err) {
+                                      toast.error(getApiErrorMessage(err, "Could not upload image."));
+                                    } finally {
+                                      setUploadingImageFor(null);
+                                    }
+                                  }}
+                                />
+                              </label>
                               <div
                                 role="img"
                                 aria-label={
@@ -856,6 +884,7 @@ export function RequestPickupWizard() {
                                 }
                               />
                             </div>
+                            <p className="text-[11px] text-muted-foreground">Upload a photo (ImgBB) or paste an image URL.</p>
                           </div>
                         </div>
 

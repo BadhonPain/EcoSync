@@ -2,6 +2,7 @@
 
 import {
   AlertCircle,
+  ImagePlus,
   Loader2,
   Pencil,
   Plus,
@@ -18,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch, ApiError } from "@/lib/api";
 import { formatPricePerKg, type Category } from "@/lib/categories";
+import { uploadImageToImgbb } from "@/lib/upload";
 import { cn } from "@/lib/utils";
 
 function errorMessage(error: unknown, fallback: string) {
@@ -56,6 +58,7 @@ function CategoryFormModal({
   );
   const [active, setActive] = useState(category?.active ?? true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const previewImage = /^(https?:\/\/|\/)/i.test(image.trim())
@@ -208,17 +211,43 @@ function CategoryFormModal({
         <div className="grid gap-5 sm:grid-cols-[1fr_140px]">
           <div className="space-y-1.5">
             <Label htmlFor="category-image">Category image URL or path</Label>
-            <Input
-              id="category-image"
-              value={image}
-              onChange={(event) => setImage(event.target.value)}
-              placeholder="https://... or /categories/plastic.svg"
-              className="h-10 bg-background/80 text-sm"
-              required
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                id="category-image"
+                value={image}
+                onChange={(event) => setImage(event.target.value)}
+                placeholder="https://... or /categories/plastic.svg"
+                className="h-10 bg-background/80 text-sm"
+                required
+              />
+              <label className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-10 shrink-0 cursor-pointer gap-1.5 px-3")}>
+                {uploadingImage ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
+                {uploadingImage ? "Uploading" : "Upload"}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  className="hidden"
+                  disabled={uploadingImage}
+                  onChange={async (event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (!file) return;
+                    setUploadingImage(true);
+                    try {
+                      const url = await uploadImageToImgbb(file);
+                      setImage(url);
+                      toast.success("Image uploaded.");
+                    } catch (err) {
+                      toast.error(errorMessage(err, "Could not upload image."));
+                    } finally {
+                      setUploadingImage(false);
+                    }
+                  }}
+                />
+              </label>
+            </div>
             <p className="text-xs text-muted-foreground">
-              Use an uploaded image URL or a built-in path such as
-              /categories/plastic.svg.
+              Upload an image (ImgBB) or paste a URL / built-in path such as /categories/plastic.svg.
             </p>
           </div>
           <div className="space-y-1.5">
